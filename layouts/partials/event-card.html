@@ -1,0 +1,88 @@
+{{- /*
+  Event card (events list + home "more upcoming").
+  Context: an event page, or a dict with
+    "page"    <event page>
+    "heading" <"h2"|"h3">  title outline level (default h2; h3 under the
+                           year headings of the events list)
+    "compact" <bool>       archive variant (default false)
+
+  Full (home): a calendar leaf (month band · serif day · year) beside the
+  weekday/time eyebrow + title; the speaker with a round portrait; a footer
+  with the venue and a "view event →" affordance.
+  Compact (events list): only leaf (month · day) + a speaker byline above
+  the title (name + full tagline, no portrait) — the
+  year is the chapter heading, venue/time repeat on every event and the
+  whole card is already the link.
+
+  Month and weekday names are localized by `time.Format` for the current
+  language. Events dated before today (build time) get `event-card--past`,
+  which mutes the leaf.
+*/ -}}
+{{ $ctx := dict "page" . "heading" "h2" "compact" false }}
+{{ if reflect.IsMap . }}
+  {{ $ctx = dict "page" .page "heading" (.heading | default "h2") "compact" (.compact | default false) }}
+{{ end }}
+{{ with $ctx.page }}{{ template "event-card" $ctx }}{{ end }}
+
+{{ define "event-card" }}
+{{ $h := .heading }}
+{{ $compact := .compact }}
+{{ $p := .page }}
+{{ with $p }}
+{{ $today := time.AsTime (now.Format "2006-01-02") }}
+{{ $past := lt .Date $today }}
+<a href="{{ .RelPermalink }}" class="event-card{{ if $compact }} event-card--compact{{ end }}{{ if $past }} event-card--past{{ end }}">
+  <div class="event-card__body">
+    <time class="event-card__leaf" datetime="{{ .Date.Format "2006-01-02" }}">
+      <span class="event-card__month">{{ replace (.Date | time.Format "Jan") "." "" }}</span>
+      <span class="event-card__day">{{ .Date.Format "2" }}</span>
+      {{ if not $compact }}<span class="event-card__year">{{ .Date.Format "2006" }}</span>{{ end }}
+    </time>
+    <div class="event-card__head">
+      {{ if $compact }}{{ template "event-card-speaker" (dict "page" $p "avatar" false) }}{{ end }}
+      {{ if not $compact }}
+      <p class="event-card__when">
+        {{- .Date | time.Format "Monday" -}}
+        {{ with .Params.time }}<span aria-hidden="true"> · </span>{{ . }}{{ end -}}
+      </p>
+      {{ end }}
+      {{ printf "<%s class=\"event-card__title\">" $h | safeHTML }}{{ .Title }}{{ printf "</%s>" $h | safeHTML }}
+    </div>
+    {{ if not $compact }}{{ template "event-card-speaker" (dict "page" $p "avatar" true) }}{{ end }}
+    {{ if not $compact }}
+    <div class="event-card__foot">
+      {{ with .Params.where }}
+      <span class="event-card__where">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        {{ . }}
+      </span>
+      {{ end }}
+      <span class="event-card__more">{{ T "event_card_cta" }} <span class="event-card__arrow" aria-hidden="true">→</span></span>
+    </div>
+    {{ end }}
+  </div>
+</a>
+{{ end }}
+{{ end }}
+
+{{- /* Speaker: name + full tagline (never truncated), plus a round
+       portrait on the full card. Below the title on the full card; a
+       text-only byline above the title on the compact one.
+       Context: dict "page" <page> "avatar" <bool>. */ -}}
+{{ define "event-card-speaker" }}
+{{ $p := .page }}
+{{ $avatar := .avatar }}
+{{ with $p.Params.speaker }}
+<div class="event-card__speaker">
+  {{ if $avatar }}{{ with resources.Get $p.Params.image }}
+  {{ with .Fill "96x96 webp q75 Top" }}
+  <img class="event-card__avatar" src="{{ .RelPermalink }}" width="48" height="48" alt="" loading="lazy">
+  {{ end }}
+  {{ end }}{{ end }}
+  <span class="event-card__who">
+    <span class="event-card__name">{{ . }}</span>
+    {{ with $p.Params.tagline }}<span class="event-card__tagline">{{ . }}</span>{{ end }}
+  </span>
+</div>
+{{ end }}
+{{ end }}

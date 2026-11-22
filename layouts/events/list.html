@@ -1,23 +1,61 @@
 {{ define "main" }}
+{{- /*
+  Events archive: an editorial intro (kicker · title · lead + stat figures)
+  followed by one chapter per year, newest first. GroupByDate sorts both the
+  groups and the pages inside them by date, descending. "Upcoming" and
+  "past" are evaluated at build time, by day (same rule as the home page).
+*/ -}}
+{{ $events := .RegularPages }}
+{{ $today := time.AsTime (now.Format "2006-01-02") }}
+{{ $upcoming := where $events "Date" "ge" $today }}
+{{ $first := index $events.ByDate 0 }}
 <section id="body-details">
   <article>
     <div class="container" id="events-list">
       <a href="{{ site.Home.RelPermalink }}" class="back">← {{ T "home_back" }}</a>
-      <h1>{{ .Title }}</h1>
-      <div class="row">
-        {{ range sort .RegularPages "Date" "desc" }}
-        <div class="col-12 col-md-6 col-lg-4">
-          <a href="{{ .RelPermalink }}" class="event-card">
-            <div class="event-card__body">
-              <span class="event-card__date">{{ .Params.day }}</span>
-              <h2 class="event-card__title">{{ .Title }}</h2>
-              <p class="event-card__speaker">{{ .Params.speaker }}</p>
-              <p class="event-card__tagline">{{ .Params.tagline }}</p>
-            </div>
-          </a>
+
+      <div class="events-intro">
+        <div class="events-intro__text">
+          <p class="events-intro__kicker">{{ T "events_kicker" }}</p>
+          <h1>{{ .Title }}</h1>
+          <p class="events-intro__lead">{{ T "events_lead" }}</p>
         </div>
-        {{ end }}
+        <dl class="events-intro__stats">
+          <div class="events-intro__stat">
+            <dt>{{ T "events_stat_talks" (len $events) }}</dt>
+            <dd>{{ len $events }}</dd>
+          </div>
+          {{ with $upcoming }}
+          <div class="events-intro__stat events-intro__stat--accent">
+            <dt>{{ T "events_stat_upcoming" (len .) }}</dt>
+            <dd>{{ len . }}</dd>
+          </div>
+          {{ end }}
+          {{ with $first }}
+          <div class="events-intro__stat">
+            <dt>{{ T "events_stat_since" }}</dt>
+            <dd>{{ .Date.Format "2006" }}</dd>
+          </div>
+          {{ end }}
+        </dl>
       </div>
+
+      {{ range $events.GroupByDate "2006" }}
+      {{ $year := .Key }}
+      <section class="events-year{{ if lt (int $year) now.Year }} events-year--past{{ end }}" aria-labelledby="events-year-{{ $year }}">
+        <div class="events-year__head">
+          <h2 class="events-year__title" id="events-year-{{ $year }}">{{ $year }}</h2>
+          <span class="events-year__count">{{ T "events_count" (len .Pages) }}</span>
+        </div>
+        <div class="row">
+          {{ range .Pages }}
+          <div class="col-12 col-md-6 col-lg-4">
+            {{ partial "event-card.html" (dict "page" . "heading" "h3" "compact" true) }}
+          </div>
+          {{ end }}
+        </div>
+      </section>
+      {{ end }}
     </div>
   </article>
 </section>

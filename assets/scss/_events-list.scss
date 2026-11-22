@@ -1,20 +1,15 @@
+@use "sass:color";
 @use "variables" as *;
 
+// Card surface: a soft tint derived from the brand light tone. Cards are
+// separated by background contrast and spacing, not by hairlines.
+$event-card-bg: color.mix($madai-light, $madai-white, 55%);
+
 // ─────────────────────────────────────────────────────────────────────────
-// Events list page
+// Events list page — editorial intro + one chapter per year
 // ─────────────────────────────────────────────────────────────────────────
 #events-list {
-  padding-bottom: $base-space*.25;
-
-  h1 {
-    font-family: $heading-font;
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-    font-weight: 700;
-    letter-spacing: -.015em;
-    line-height: 1.15;
-    color: $madai-ink;
-    margin-bottom: $base-space*1.25;
-  }
+  padding-bottom: $base-space*.5;
 
   // Vertical rhythm between card rows lives on the grid, not on the card:
   // the card is `height: 100%`, so its own margin falls outside the stretched
@@ -23,84 +18,444 @@
     row-gap: $base-space*1.25;
 
     @media (max-width: 575.98px) {
-      row-gap: $base-space*1.6;
+      row-gap: $base-space*.75;
+    }
+  }
+}
+
+// ── Intro: kicker · title · lead, with the stat figures on the right ─────
+.events-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: end;
+  column-gap: $base-space*1.5;
+  margin-bottom: $base-space*2;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: $base-space;
+  }
+
+  @media (max-width: 575.98px) {
+    margin-bottom: $base-space*1.5;
+    row-gap: $base-space*.75;
+  }
+
+  &__kicker {
+    font-family: $body-font;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: $madai-muted;
+    margin: 0 0 .75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+
+    &::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: $madai-primary;
+      box-shadow: 0 0 0 4px rgba($madai-primary, .16);
     }
   }
 
-  .event-card {
-    display: block;
-    text-decoration: none;
+  h1 {
+    font-family: $heading-font;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.05;
+    color: $madai-ink;
+    margin: 0 0 .75rem;
+  }
+
+  &__lead {
+    max-width: 34rem;
+    font-size: 1.05rem;
+    line-height: 1.7;
     color: $madai-text;
-    height: 100%;
-    background: $madai-white;
+    margin: 0;
+  }
 
-    // Phone: single-column stack — drop the equal-height grid behavior
-    // (it leaves dead space below short cards).
-    @media (max-width: 575.98px) {
-      height: auto;
+  // Stat figures: serif numbers with uppercase labels above, separated by
+  // space alone.
+  &__stats {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: $base-space;
+    margin: 0;
+
+    @media (min-width: 992px) {
+      justify-self: end;
+      min-width: 20rem;
     }
-    border: 1px solid $madai-border;
-    border-radius: .75rem;
-    overflow: hidden;
-    transition: border-color .2s, box-shadow .2s, transform .18s;
+  }
 
-    &:hover {
-      border-color: $madai-primary;
-      box-shadow: 0 10px 28px rgba($madai-primary, .14);
-      transform: translateY(-4px);
-
-      .event-card__title { color: $madai-primary; }
-      .event-card__image { transform: scale(1.03); }
-    }
-
-    &__image {
-      width: 100%;
-      height: 200px;
-      background-size: cover;
-      background-position: center top;
-      transition: transform .4s ease;
-    }
-
-    &__body {
-      padding: 1.35rem;
-    }
-
-    &__date {
-      display: inline-block;
+  &__stat {
+    dt {
       font-family: $body-font;
-      font-size: .72rem;
+      font-size: .7rem;
       font-weight: 700;
+      letter-spacing: .12em;
       text-transform: uppercase;
-      letter-spacing: .06em;
-      color: $madai-primary;
-      background: $madai-light;
-      padding: .28rem .6rem;
-      border-radius: 999px;
-      margin-bottom: .85rem;
-    }
-
-    &__title {
-      font-family: $heading-font;
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: $madai-ink;
-      margin-bottom: .4rem;
-      line-height: 1.2;
-      transition: color .15s;
-    }
-
-    &__speaker {
-      font-family: $body-font;
-      font-size: .9rem;
-      font-weight: 600;
-      color: $madai-text;
-      margin-bottom: .25rem;
-    }
-
-    &__tagline {
-      font-size: .9rem;
       color: $madai-muted;
-      margin-bottom: 0;
+      margin-bottom: .3rem;
+    }
+
+    dd {
+      font-family: $heading-font;
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1;
+      color: $madai-ink;
+      font-variant-numeric: lining-nums tabular-nums;
+      margin: 0;
+    }
+
+    &--accent dd { color: $madai-primary; }
+  }
+
+  // One orchestrated entrance: title, lead and figures fade up in sequence.
+  h1,
+  &__lead,
+  &__stats {
+    animation: events-rise .6s ease both;
+  }
+  &__lead { animation-delay: .12s; }
+  &__stats { animation-delay: .24s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    h1,
+    &__lead,
+    &__stats { animation: none; }
+  }
+}
+
+@keyframes events-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+
+// ── Year chapter ──────────────────────────────────────────────────────
+// The one structural line on the page: each year opens with a hairline
+// across the top (the first one also closes the intro), then the serif
+// year and its count. Everything else separates by spacing/contrast.
+.events-year {
+  border-top: 1px solid $madai-border;
+  padding-top: $base-space*.75;
+
+  & + & { margin-top: $base-space*2.25; }
+
+  @media (max-width: 575.98px) {
+    padding-top: $base-space*.6;
+    & + & { margin-top: $base-space*1.5; }
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: .9rem;
+    margin-bottom: $base-space*.9;
+
+    @media (max-width: 575.98px) {
+      gap: .75rem;
+      margin-bottom: $base-space*.6;
+    }
+  }
+
+  &__title {
+    font-family: $heading-font;
+    font-size: clamp(2.1rem, 4.5vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.01em;
+    color: $madai-ink;
+    font-variant-numeric: lining-nums;
+    margin: 0;
+  }
+
+  &__count {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-family: $body-font;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: $madai-muted;
+  }
+
+  // Years already over step back, in step with the muted past cards.
+  &--past &__title { color: $madai-muted; }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Event card — shared by the events list and the home "more upcoming" grid
+//
+// A soft tinted surface with no border or inner rules: grouping comes from
+// background contrast and spacing. Signature: a white calendar leaf (brand
+// month band, serif day, year). The card is a size container, so
+// it re-flows by its own width (narrow grid cell vs. the wide single card on
+// the home page) rather than by viewport.
+// ─────────────────────────────────────────────────────────────────────────
+.event-card {
+  container-type: inline-size;
+  display: block;
+  height: 100%;
+  text-decoration: none;
+  color: $madai-text;
+  background: $event-card-bg;
+  border-radius: .75rem;
+  transition: background-color .2s ease, box-shadow .2s ease, transform .18s ease;
+
+  // Phone: single-column stack — drop the equal-height grid behavior
+  // (it leaves dead space below short cards).
+  @media (max-width: 575.98px) {
+    height: auto;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $madai-text;
+    background: $madai-light;
+    box-shadow: 0 12px 28px rgba($madai-primary, .12);
+    transform: translateY(-4px);
+
+    .event-card__title { color: $madai-primary; }
+    .event-card__leaf { transform: rotate(-3deg); }
+    .event-card__arrow { transform: translateX(4px); }
+  }
+
+  &:focus-visible {
+    outline: 3px solid $madai-primary;
+    outline-offset: 3px;
+  }
+
+  // Grid: leaf | head on top, then speaker and footer full-width.
+  // `height: 100%` + the auto row before the footer pin the footer to the
+  // bottom, so footers line up across a row of equal-height cards.
+  &__body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "leaf    head"
+      "speaker speaker"
+      ".       ."
+      "foot    foot";
+    column-gap: 1rem;
+    height: 100%;
+    padding: 1.35rem;
+  }
+
+  // ── Calendar leaf ────────────────────────────────────────────────────
+  &__leaf {
+    grid-area: leaf;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    width: 3.75rem;
+    text-align: center;
+    background: $madai-white;
+    border-radius: .6rem;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba($madai-ink, .06);
+    transform-origin: 50% 0;
+    transition: transform .22s ease;
+  }
+
+  &__month {
+    font-family: $body-font;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    line-height: 1;
+    color: $madai-white;
+    background: $madai-primary;
+    padding: .38rem 0 .32rem .14em; // left pad offsets the trailing tracking
+  }
+
+  &__day {
+    font-family: $heading-font;
+    font-size: 1.95rem;
+    font-weight: 700;
+    line-height: 1;
+    color: $madai-ink;
+    padding-top: .4rem;
+    font-variant-numeric: lining-nums;
+  }
+
+  &__year {
+    font-family: $body-font;
+    font-size: .62rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: $madai-muted;
+    padding: .15rem 0 .4rem;
+  }
+
+  // ── Head: eyebrow + title ────────────────────────────────────────────
+  &__head {
+    grid-area: head;
+    min-width: 0;
+  }
+
+  &__when {
+    font-family: $body-font;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: $madai-muted;
+    margin: .1rem 0 .4rem;
+  }
+
+  &__title {
+    font-family: $heading-font;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.005em;
+    color: $madai-ink;
+    margin: 0;
+    transition: color .15s ease;
+  }
+
+  // ── Speaker ──────────────────────────────────────────────────────────
+  &__speaker {
+    grid-area: speaker;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 1.25rem;
+  }
+
+  &__avatar {
+    flex: 0 0 auto;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 999px;
+    object-fit: cover;
+    background: $madai-white;
+    border: 2px solid $madai-white;
+  }
+
+  &__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  &__name {
+    font-size: .92rem;
+    font-weight: 600;
+    color: $madai-ink;
+  }
+
+  &__tagline {
+    font-size: .84rem;
+    color: $madai-muted;
+  }
+
+  // ── Footer: venue + affordance ───────────────────────────────────────
+  &__foot {
+    grid-area: foot;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    font-size: .82rem;
+  }
+
+  // the venue yields (wraps) so the CTA always stays on the same line
+  &__where {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    flex: 1 1 auto;
+    min-width: 0;
+    line-height: 1.35;
+    color: $madai-muted;
+
+    svg { flex: 0 0 auto; color: $madai-primary; }
+  }
+
+  &__more {
+    flex: 0 0 auto;
+    font-weight: 700;
+    color: $madai-primary;
+    white-space: nowrap;
+  }
+
+  &__arrow {
+    display: inline-block;
+    transition: transform .18s ease;
+  }
+
+  // Wide card (e.g. the single "more upcoming" card on the home page):
+  // the speaker indents under the title so the leaf reads as a margin.
+  @container (min-width: 34rem) {
+    &__body {
+      grid-template-areas:
+        "leaf head"
+        ".    speaker"
+        ".    ."
+        "foot foot";
+      column-gap: 1.25rem;
+      padding: 1.5rem 1.6rem;
+    }
+
+    &__title { font-size: 1.6rem; }
+    &__speaker { margin-top: 1rem; }
+  }
+
+  // ── Compact (events list) ────────────────────────────────────────────
+  // Leaf (month · day) beside a byline + title. The speaker renders inside
+  // the head, above the title, as text only: name and the full tagline
+  // underneath (it wraps rather than truncating).
+  &--compact {
+    .event-card__body {
+      grid-template-rows: auto;
+      grid-template-areas: "leaf head";
+      padding: 1.25rem;
+    }
+
+    .event-card__day { padding-bottom: .45rem; }
+
+    .event-card__speaker { margin: 0 0 .55rem; }
+
+    .event-card__who { line-height: 1.35; }
+
+    .event-card__name { font-size: .84rem; }
+
+    .event-card__tagline { font-size: .78rem; }
+  }
+
+  // ── Past events (events list): quieter leaf ──────────────────────────
+  &--past {
+    .event-card__month { background: $madai-muted; }
+    .event-card__day { color: $madai-muted; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    .event-card__leaf,
+    .event-card__arrow,
+    .event-card__title { transition: none; }
+
+    &:hover,
+    &:focus-visible {
+      transform: none;
+      .event-card__leaf,
+      .event-card__arrow { transform: none; }
     }
   }
 }

@@ -20,30 +20,32 @@
     #next-event .image-container { margin-bottom: $base-space*.75; }
   }
 
-  // ── Next event (home) ───────────────────────────────────────────────
-  #next-event {
-    h4 {
-      font-family: $body-font;
-      font-size: .8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .12em;
-      color: $madai-primary;
-      margin-bottom: $base-space*.75;
-      display: inline-flex;
-      align-items: center;
-      gap: .55rem;
+  // ── Next event + more upcoming events (home) ────────────────────────
+  // shared editorial eyebrow for both home blocks
+  #next-event > h4,
+  #upcoming-events > h4 {
+    font-family: $body-font;
+    font-size: .8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: $madai-primary;
+    margin-bottom: $base-space*.75;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
 
-      &::before {
-        content: "";
-        width: 7px;
-        height: 7px;
-        border-radius: 999px;
-        background: $madai-primary;
-        box-shadow: 0 0 0 4px rgba($madai-primary, .16);
-      }
+    &::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: $madai-primary;
+      box-shadow: 0 0 0 4px rgba($madai-primary, .16);
     }
+  }
 
+  #next-event {
     .image-container {
       width: 100%;
       height: 320px;
@@ -56,6 +58,20 @@
     }
   }
 
+  // Further upcoming events: compact card grid below the featured one.
+  // `row-gap` (not card margins) separates wrapped rows — cards are
+  // `height: 100%`, same as `#events-list`.
+  #upcoming-events {
+    margin-top: $base-space*1.5;
+
+    .row { row-gap: $base-space*1.25; }
+
+    @media (max-width: 575.98px) {
+      margin-top: $base-space;
+      .row { row-gap: $base-space*1.6; }
+    }
+  }
+
   // ── Talk block (home + speaker detail share this) ────────────────────
   .talk {
     margin-bottom: $base-space*1.5;
@@ -63,7 +79,7 @@
 
     // editorial eyebrow label
     .talk-label {
-      font-family: $body-font;
+    font-family: $body-font;
       font-size: .78rem;
       font-weight: 700;
       color: $madai-muted;
@@ -104,7 +120,7 @@
 
     // editorial eyebrow — only present on the event-detail aside
     &__kicker {
-      font-family: $body-font;
+    font-family: $body-font;
       font-size: .74rem;
       font-weight: 700;
       letter-spacing: .14em;
@@ -174,7 +190,7 @@
       background: $madai-primary;
       color: $madai-white;
       border: 1px solid $madai-primary;
-      font-family: $body-font;
+    font-family: $body-font;
       font-size: 1rem;
       font-weight: 700;
       letter-spacing: .01em;
@@ -247,7 +263,7 @@
     p { color: $madai-text; line-height: 1.8; }
 
     .col-12.col-lg-7 > p:first-of-type {
-      font-family: $body-font;
+    font-family: $body-font;
       font-size: 1rem;
       font-weight: 600;
       color: $madai-primary;
@@ -379,7 +395,7 @@
     }
 
     th {
-      font-family: $body-font;
+    font-family: $body-font;
       font-size: .72rem;
       text-transform: uppercase;
       letter-spacing: .09em;
@@ -390,7 +406,7 @@
     }
 
     td:first-child, th:first-child {
-      font-family: $body-font;
+    font-family: $body-font;
       font-size: .8rem;
       font-weight: 700;
       color: $madai-primary;

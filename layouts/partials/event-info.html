@@ -1,0 +1,42 @@
+{{- /*
+  Event info card: date · location · map · registration CTA.
+  Context: dict "page" <event page> "kicker" <bool, show the eyebrow>.
+  Each row renders only when its front-matter param is present.
+*/ -}}
+{{ $p := .page }}
+<div class="card event-info">
+    <div class="card-body">
+        {{ if .kicker }}<p class="event-info__kicker">{{ T "event_info_kicker" }}</p>{{ end }}
+        <ul class="event-info__list">
+            {{ with $p.Params.day }}
+            <li class="event-info__item">
+                <span class="event-info__icon" aria-hidden="true">🗓️</span>
+                <span class="event-info__value">{{ . }}{{ with $p.Params.time }} · {{ . }}{{ end }}</span>
+            </li>
+            {{ end }}
+            {{ with $p.Params.where }}
+            <li class="event-info__item">
+                <span class="event-info__icon" aria-hidden="true">📍</span>
+                <span class="event-info__value">{{ . }}</span>
+            </li>
+            {{ end }}
+        </ul>
+        {{ with $p.Params.map }}
+        <div class="event-info__map">
+            <iframe src="{{ . }}"
+                    title="{{ T "map_title" }}"
+                    width="100%"
+                    height="260"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        {{ end }}
+        {{ with $p.Params.ticketsUrl }}
+        <a href="{{ . }}" class="btn btn-primary" target="_blank" rel="noopener">{{ T "join_cta" }}</a>
+        {{ else }}
+        <a href="#" class="btn btn-primary disabled" aria-disabled="true" tabindex="-1">{{ T "join_cta_pending" }}</a>
+        {{ end }}
+    </div>
+</div>

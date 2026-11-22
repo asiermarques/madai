@@ -10,6 +10,8 @@ o = "or"
 home_back = "back"
 more_info = "more information"
 latest_event = "Latest event"
+next_event = "Next event"
+more_upcoming_events = "More upcoming events"
 join_cta = "Join (free event)"
 about = "About us"
 about_speaker = "About %s"
@@ -26,3 +28,20 @@ cta_talk_title = "Step up and give a talk"
 cta_talk_text = "This is your space, and it's a safe space. Whatever your level or experience: if you'd like to share something about AI and AI driven software development, we want to hear you. And if you need to, tell us your idea and we'll prepare it together."
 cta_talk_button = "Propose your talk"
 cta_talk_subject = "I'd like to propose a talk at MadAI"
+event_card_cta = "View event"
+events_kicker = "Talk archive"
+events_lead = "Every MadAI talk in one place: what is coming up next and what we have already shared as a community."
+events_stat_since = "Since"
+
+# Tables (pluralized strings) must stay below the flat keys above.
+[events_count]
+one = "{{ . }} event"
+other = "{{ . }} events"
+
+[events_stat_talks]
+one = "talk"
+other = "talks"
+
+[events_stat_upcoming]
+one = "upcoming"
+other = "upcoming"

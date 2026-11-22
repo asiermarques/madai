@@ -7,51 +7,51 @@
       </div>
   </div>
 </article>
-{{ with first 1 (sort (where site.RegularPages "Section" "events") "Date" "desc") }}
-    {{ range . }}
-    <section id="body-details">
-        <div class="container" id="next-event">
-                <h4>{{ T "latest_event" }}</h4>
-                <div class="row">
-                    <div class="col-12 col-md-7">
-                        {{ .Content }}
-                    </div>
-                    <div class="col-12 col-md-4 offset-md-1">
-                        <div class="card event-info">
-                            <div class="card-body">
-                                <ul class="event-info__list">
-                                    <li class="event-info__item">
-                                        <span class="event-info__icon" aria-hidden="true">🗓️</span>
-                                        <span class="event-info__value">{{ .Params.day }} · {{ .Params.time }}</span>
-                                    </li>
-                                    <li class="event-info__item">
-                                        <span class="event-info__icon" aria-hidden="true">📍</span>
-                                        <span class="event-info__value">{{ .Params.where }}</span>
-                                    </li>
-                                </ul>
-                                <div class="event-info__map">
-                                    <iframe src="{{ .Params.map }}"
-                                            title="{{ T "map_title" }}"
-                                            width="100%"
-                                            height="260"
-                                            style="border:0;"
-                                            allowfullscreen=""
-                                            loading="lazy"
-                                            referrerpolicy="no-referrer-when-downgrade"></iframe>
-                                </div>
-                                {{ if .Params.ticketsUrl }}
-                                <a href="{{ .Params.ticketsUrl }}" class="btn btn-primary">{{ T "join_cta" }}</a>
-                                {{ else }}
-                                <a href="#" class="btn btn-primary disabled" aria-disabled="true" tabindex="-1">{{ T "join_cta_pending" }}</a>
-                                {{ end }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-    </section>
-    {{ end }}
+{{- /*
+  Upcoming = events dated today or later (compared at build time, by day,
+  so an event stays "upcoming" for its whole day). The nearest one is
+  featured; the rest render as compact cards. With no upcoming events,
+  fall back to the most recent past event.
+*/ -}}
+{{ $events := where site.RegularPages "Section" "events" }}
+{{ $today := time.AsTime (now.Format "2006-01-02") }}
+{{ $upcoming := (where $events "Date" "ge" $today).ByDate }}
+{{ $featured := index $upcoming 0 }}
+{{ $label := T "next_event" }}
+{{ if not $featured }}
+  {{ $featured = index (sort $events "Date" "desc") 0 }}
+  {{ $label = T "latest_event" }}
 {{ end }}
-
-{{end}}
-    
+{{ with $featured }}
+<section id="body-details">
+    <div class="container" id="next-event">
+        <h4>{{ $label }}</h4>
+        <div class="row">
+            <div class="col-12 col-md-7">
+                {{ .Content }}
+            </div>
+            <div class="col-12 col-md-4 offset-md-1">
+                {{ partial "event-info.html" (dict "page" . "kicker" false) }}
+            </div>
+        </div>
+    </div>
+    {{ with after 1 $upcoming }}
+    {{- /* Column width follows the number of cards: a lone card matches the
+           featured content column (col-md-7) instead of sitting at a third
+           of the row; two split the row; three or more use the 3-up grid. */ -}}
+    {{ $col := "col-12 col-md-6 col-lg-4" }}
+    {{ if eq (len .) 1 }}{{ $col = "col-12 col-md-7" }}{{ else if eq (len .) 2 }}{{ $col = "col-12 col-md-6" }}{{ end }}
+    <div class="container" id="upcoming-events">
+        <h4>{{ T "more_upcoming_events" }}</h4>
+        <div class="row">
+            {{ range . }}
+            <div class="{{ $col }}">
+                {{ partial "event-card.html" . }}
+            </div>
+            {{ end }}
+        </div>
+    </div>
+    {{ end }}
+</section>
+{{ end }}
+{{ end }}
